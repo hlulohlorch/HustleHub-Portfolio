@@ -1,0 +1,121 @@
+﻿name: CI - Stage 1 (Install, Test, Build)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\")'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      CONN_STRING: mongodb://127.0.0.1:27017/hustlehub_ci
+      JWT_SECRET: ci-only-test-secret-not-for-production-123456
+      PORT: 3000
+      SSL_KEY_PATH: cert/cert.key
+      SSL_CERT_PATH: cert/cert.crt
+      GENERAL_RATE_LIMIT_MAX: 150
+      AUTH_RATE_LIMIT_MAX: 10
+      TRUST_PROXY: 0
+      CORS_ORIGINS: https://localhost:5173
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Run backend unit tests
+        working-directory: backend
+        run: node --test tests/*.test.js
+
+      - name: Generate HTTPS certificate
+        working-directory: backend
+        run: node generateCert.js
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend ESLint
+        working-directory: frontend
+        run: npm run lint
+
+      - name: Run Semgrep security scan
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src" \
+            semgrep/semgrep \
+            semgrep scan --config p/javascript --metrics=off --sarif --output=/src/semgrep.sarif --exclude node_modules /src/backend /src/frontend/src
+
+      - name: Upload Semgrep security report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-security-report
+          path: semgrep.sarif
+          if-no-files-found: warn
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build
+
+      - name: Start API and run Newman tests
+        working-directory: backend
+        shell: bash
+        run: |
+          npm start > server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          READY=false
+
+          for attempt in {1..30}; do
+            if curl --insecure --fail --silent https://localhost:3000/api/health; then
+              READY=true
+              break
+            fi
+
+            if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+              cat server.log
+              exit 1
+            fi
+
+            sleep 2
+          done
+
+          if [ "$READY" != "true" ]; then
+            cat server.log
+            echo "API did not become ready in time."
+            exit 1
+          fi
+
+          npx newman run HustleHub_Part3.postman_collection.json --env-var "baseUrl=https://localhost:3000/api" --insecure --reporters cli
+

@@ -1,0 +1,7 @@
+node_modules
+logs
+cert
+.env
+.git
+coverage
+npm-debug.log

@@ -1,0 +1,32 @@
+﻿# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Certificates
+cert/
+*.crt
+
+# Logs and generated results
+logs/
+*.log
+newman-results.json
+/backend/.env.docker
+
+# Build output
+dist/
+build/
+coverage/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

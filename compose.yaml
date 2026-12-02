@@ -1,0 +1,45 @@
+﻿services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - ./backend/.env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SSL_KEY_PATH: /app/cert/cert.key
+      SSL_CERT_PATH: /app/cert/cert.crt
+      TRUST_PROXY: "1"
+      CORS_ORIGINS: http://localhost:8080
+    volumes:
+      - ./backend/cert/docker:/app/cert:ro
+      - backend-logs:/app/logs
+    expose:
+      - "3000"
+    networks:
+      - hustlehub
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    volumes:
+      - ./backend/cert/docker/cert.crt:/etc/nginx/certs/cert.crt:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - hustlehub
+    restart: unless-stopped
+
+volumes:
+  backend-logs:
+
+networks:
+  hustlehub:
+    driver: bridge
+

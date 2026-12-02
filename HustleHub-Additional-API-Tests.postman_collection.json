@@ -1,0 +1,531 @@
+﻿{
+    "info":  {
+                 "_postman_id":  "d1846e31-1d90-4022-907a-1864c609669e",
+                 "name":  "HustleHub Additional API Tests",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+                 "_exporter_id":  "55551275",
+                 "_collection_link":  "https://go.postman.co/collection/55551275-d1846e31-1d90-4022-907a-1864c609669e?source=collection_link"
+             },
+    "item":  [
+                 {
+                     "name":  "Health Check",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Health check returns 200\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response confirms API is running\", function () {\r\n    pm.expect(pm.response.json().message)\r\n        .to.eql(\"HustleHub API is running.\");\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/health",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "health"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Register Client - Valid",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Registration returns 201 Created\", function () {\r\n    pm.response.to.have.status(201);\r\n});\r\n\r\npm.test(\"Response contains the registered Client\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response).to.have.property(\"user\");\r\n    pm.expect(response.user.role).to.eql(\"Client\");\r\n    \r\npm.expect(response.user.email)\r\n    .to.eql(pm.collectionVariables.get(\"clientEmail\"));\r\n\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   },
+                                   {
+                                       "listen":  "prerequest",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.collectionVariables.set(\r\n    \"clientEmail\",\r\n    `postman.client.${Date.now()}@example.com`\r\n);\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "\r\n{\r\n  \"fullName\": \"Postman Test Client\",\r\n  \"email\": \"{{clientEmail}}\",\r\n  \"password\": \"TestClient123\",\r\n  \"role\": \"Client\"\r\n}\r\n",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/auth/register",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "auth",
+                                                              "register"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Register Client - Invalid Role",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Invalid role is rejected\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Response explains the invalid role\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.message).to.exist;\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "\r\n{\r\n  \"fullName\": \"Invalid Role Test\",\r\n  \"email\": \"postman.invalidrole.20261012@example.com\",\r\n  \"password\": \"TestClient123\",\r\n  \"role\": \"Admin\"\r\n}\r\n",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/auth/register",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "auth",
+                                                              "register"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Login Client - Valid",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Login returns 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Login response contains a token\", function () {\r\n    pm.expect(pm.response.json()).to.have.property(\"token\");\r\n});\r\n\r\n\r\nconst response = pm.response.json();\r\n\r\nif (response.token) {\r\n    pm.collectionVariables.set(\"clientToken\", response.token);\r\n}\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "\r\n{\r\n  \"email\": \"postman.client.20261012b@example.com\",\r\n  \"password\": \"TestClient123\"\r\n}\r\n",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/auth/login",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "auth",
+                                                              "login"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Login Client - Invalid Password",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Invalid login is rejected\", function () {\r\n    pm.response.to.have.status(401);\r\n});\r\n\r\npm.test(\"Response contains an error message\", function () {\r\n    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.empty;\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "\r\n{\r\n  \"email\": \"postman.client.20261012b@example.com\",\r\n  \"password\": \"DefinitelyWrong123\"\r\n}\r\n",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/auth/login",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "auth",
+                                                              "login"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Get All Listings - Public",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Listings endpoint returns 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Response is an array of listings\", function () {\r\n    pm.expect(pm.response.json()).to.be.an(\"array\");\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/listings",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "listings"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Create Listing - Client Forbidden",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Client is forbidden from creating listings\", function () {\r\n    pm.response.to.have.status(403);\r\n});\r\n\r\npm.test(\"Response contains an error message\", function () {\r\n    pm.expect(pm.response.json().message).to.be.a(\"string\").and.not.empty;\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{clientToken}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "\r\n{\r\n  \"title\": \"Client Should Not Create This\",\r\n  \"description\": \"Testing role-based access control.\",\r\n  \"category\": \"Design\",\r\n  \"price\": 250\r\n}\r\n",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/listings",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "listings"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Create Booking - Missing Listing ID",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Missing listing ID is rejected\", function () {\r\n    pm.response.to.have.status(400);\r\n});\r\n\r\npm.test(\"Validation response identifies the problem\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.message).to.eql(\"Please check your input.\");\r\n    pm.expect(response.errors).to.be.an(\"array\");\r\n    pm.expect(response.errors.some(\r\n        error =\u003e error.field === \"listingId\"\r\n    )).to.eql(true);\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{clientToken}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "\r\n{\r\n  \"bookingDate\": \"2026-11-25T10:00:00.000Z\",\r\n  \"notes\": \"Testing missing listing ID validation.\"\r\n}\r\n",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/bookings",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "bookings"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Login Freelancer - Valid",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Freelancer login returns 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Login response contains a Freelancer token\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.token).to.be.a(\"string\").and.not.empty;\r\n    pm.expect(response.user.role).to.eql(\"Freelancer\");\r\n});\r\n\r\nconst response = pm.response.json();\r\n\r\nif (response.token) {\r\n    pm.collectionVariables.set(\"freelancerToken\", response.token);\r\n}\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "method":  "POST",
+                                     "header":  [
+
+                                                ],
+                                     "body":  {
+                                                  "mode":  "raw",
+                                                  "raw":  "\r\n{\r\n  \"email\": \"freelancer.test@example.com\",\r\n  \"password\": \"TestPass123\"\r\n}\r\n",
+                                                  "options":  {
+                                                                  "raw":  {
+                                                                              "language":  "json"
+                                                                          }
+                                                              }
+                                              },
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/auth/login",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "auth",
+                                                              "login"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Get My Income - Freelancer",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Income endpoint returns 200 OK\", function () {\r\n    pm.response.to.have.status(200);\r\n});\r\n\r\npm.test(\"Income response contains expected fields\", function () {\r\n    const response = pm.response.json();\r\n\r\n    pm.expect(response.totalIncome).to.be.a(\"number\");\r\n    pm.expect(response.estimatedTax).to.be.a(\"number\");\r\n    pm.expect(response.transactions).to.be.an(\"array\");\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{freelancerToken}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/income",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "income"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 },
+                 {
+                     "name":  "Get Income - Client Forbidden",
+                     "event":  [
+                                   {
+                                       "listen":  "test",
+                                       "script":  {
+                                                      "type":  "text/javascript",
+                                                      "exec":  [
+                                                                   "\r\npm.test(\"Client is forbidden from accessing income\", function () {\r\n    pm.response.to.have.status(403);\r\n});\r\n\r\npm.test(\"Response contains an error message\", function () {\r\n    const response = pm.response.json();\r\n    pm.expect(response.message).to.be.a(\"string\").and.not.empty;\r\n});\r\n"
+                                                               ]
+                                                  }
+                                   }
+                               ],
+                     "request":  {
+                                     "auth":  {
+                                                  "type":  "bearer",
+                                                  "bearer":  [
+                                                                 {
+                                                                     "key":  "token",
+                                                                     "value":  "{{clientToken}}",
+                                                                     "type":  "string"
+                                                                 }
+                                                             ]
+                                              },
+                                     "method":  "GET",
+                                     "header":  [
+
+                                                ],
+                                     "url":  {
+                                                 "raw":  "https://localhost:3000/api/income",
+                                                 "protocol":  "https",
+                                                 "host":  [
+                                                              "localhost"
+                                                          ],
+                                                 "port":  "3000",
+                                                 "path":  [
+                                                              "api",
+                                                              "income"
+                                                          ]
+                                             }
+                                 },
+                     "response":  [
+
+                                  ]
+                 }
+             ],
+    "variable":  [
+                     {
+                         "key":  "json_web_token_0u0p",
+                         "secret":  true
+                     },
+                     {
+                         "key":  "json_web_token_0skg",
+                         "secret":  true
+                     },
+                     {
+                         "key":  "clientToken",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "freelancerToken",
+                         "value":  ""
+                     }
+                 ]
+}

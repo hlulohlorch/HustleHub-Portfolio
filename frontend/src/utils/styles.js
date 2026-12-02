@@ -1,0 +1,10 @@
+export const card = "rounded-lg border border-cream-300 bg-cream-50 p-4 shadow-sm";
+export const input = "w-full rounded border border-cream-300 bg-cream-50 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-forest-500";
+export const fieldLabel = "mb-1 block text-sm font-medium";
+export const btnPrimary = "inline-block rounded bg-forest-800 px-4 py-2 text-center text-cream-50 hover:bg-forest-700 disabled:opacity-50";
+export const btnSecondary = "inline-block rounded border border-forest-800 px-4 py-2 text-center text-forest-800 hover:bg-forest-100 disabled:opacity-50";
+export const btnDanger = "inline-block rounded border border-red-700 px-4 py-2 text-center text-red-700 hover:bg-red-50 disabled:opacity-50";
+export const tag = "inline-block rounded-full bg-forest-100 px-2 py-0.5 text-xs text-forest-800";
+export const errorText = "text-sm text-red-700";
+export const th = "border-b border-cream-300 py-2 pr-4 font-semibold";
+export const td = "py-2 pr-4";
